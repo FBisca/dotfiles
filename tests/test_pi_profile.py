@@ -93,6 +93,7 @@ class PiProfileTest(HomeCase):
 
     def test_user_profile_switch_replaces_model_preferences_and_keeps_other_settings(self):
         self.configure()
+        built_ins = self.profile("list").stdout.splitlines()
         custom = self.home / ".config/pi-profile/profiles/other.json"
         custom.parent.mkdir(parents=True)
         custom.write_text(json.dumps({
@@ -121,7 +122,7 @@ class PiProfileTest(HomeCase):
         self.assertEqual(routes["steps"][-1], {
             "step": "reviewer", "backend": "pi", "model": "ollama-cloud/review", "effort": "max",
         })
-        self.assertEqual(self.profile("list").stdout.splitlines(), ["gpt", "other"])
+        self.assertEqual(self.profile("list").stdout.splitlines(), sorted([*built_ins, "other"]))
 
     def test_installer_preserves_active_profile_when_regenerating_pi_instructions(self):
         self.configure()

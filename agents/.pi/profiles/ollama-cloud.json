@@ -1,0 +1,6 @@
+{
+  "default": {"model": "ollama-cloud/deepseek-v4.1-flash:1017", "effort": "medium"},
+  "planning": {"model": "ollama-cloud/deepseek-v4.1-flash:1017", "effort": "medium"},
+  "implementer": {"model": "ollama-cloud/deepseek-v4.1-flash:1017", "effort": "medium"},
+  "reviewer": {"model": "ollama-cloud/glm-5.3", "effort": "high"}
+}

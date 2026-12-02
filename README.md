@@ -95,10 +95,10 @@ Skills and the workflow they implement come from [`agent-skills`](https://github
 [Pi](https://pi.dev) is a standalone harness that runs beside Claude Code and Codex. Its own installer owns the binary (`curl -fsSL https://pi.dev/install.sh | sh`); this repo never installs or updates it. `install.sh` only manages the user's Pi preferences, and only additively:
 
 - `agents/.pi/settings.base.json` is the tracked Pi base, merged into `~/.pi/agent/settings.json`.
-- `$DOTFILES_PRIVATE/pi-settings.json` is the optional private overlay for the provider and model choices (`defaultProvider`, `defaultModel`, `defaultThinkingLevel`); `agents/.pi/pi-settings.example.json` is a starting point. Provider, model and endpoint choices are machine-specific, so they stay out of the tracked files.
+- `$DOTFILES_PRIVATE/pi-settings.json` is the optional private overlay for machine-specific settings. Start from `agents/.pi/pi-settings.example.json`. Use a profile to switch the Pi default, planning model and Orchestrator routes together.
 - The live `~/.pi/agent/settings.json` belongs to the user: base and overlay are merged *under* it, so whatever Pi or the user wrote there survives. A file that is not valid JSON is backed up as `settings.json.bak-<timestamp>` and left untouched.
 - The tracked base enables Pi's native codemode next to the default tools (`"+codemode"`, `codemode: { mode: "on", inlineBudget: 3000 }`): scripts can batch tool calls and filter output before it reaches the model, while direct tools stay available for single operations. The RTK optimizer stays enabled alongside it.
-- Pi reads instructions only from `~/.pi/agent/AGENTS.md` and the working directory's ancestors — never `~/.agents/AGENTS.md` — and does not expand Claude-style `@imports`. So the installer *generates* the live `AGENTS.md`: the shared global rules (`agents/.agents/AGENTS.md`) plus the Pi-only codemode policy (`agents/.pi/AGENTS.md`), with the dangling `@RTK.md` import line dropped. A live file that differs is backed up as `AGENTS.md.bak-<timestamp>`; a rerun changes nothing. Edit the tracked files, then rerun the installer.
+- The installer generates `~/.pi/agent/AGENTS.md` from the shared rules (`agents/.agents/AGENTS.md`), Pi's codemode policy (`agents/.pi/AGENTS.md`) and the active profile's medium-class mapping. It drops the `@RTK.md` import and backs up a differing live file as `AGENTS.md.bak-<timestamp>`.
 - Skills are not copied or forked. Pi discovers the symlinks in `~/.agents/skills` that the installer already links, and the installer reports the skills it found and the ones that are missing (a missing skill is reported, never invented).
 - The tracked base declares the `pi-rtk-optimizer` package, which Pi installs at its next start. It rewrites every bash command through [rtk](https://github.com/rtk-ai/rtk), which prints the compact form of git, build and test output instead of the raw one. The `rtk` binary is a prerequisite (`brew install rtk`); the installer detects it and reports it, and never installs it. Without the binary every command still runs, unchanged.
 - The tracked base declares the `pi-web-search-lite` package too, and Pi's on-demand tool discovery (`"defaultTools": ["+tool_search"]`) is on, so the extension's `web_search` and `web_fetch` cost no context until the model needs them. The extension reads one file of its own, `~/.pi/agent/pi-web-search-lite/config.json`: `agents/.pi/pi-web-search-lite.config.json` holds the tracked defaults (exa, deferred, 3 results) and the installer merges them under the user's file, so the user's own values win and a rerun changes nothing.
@@ -109,6 +109,22 @@ Skills and the workflow they implement come from [`agent-skills`](https://github
 - Pi has no permission prompts, so the tool list is not what authorizes a Pi lead. The server refuses what the host policy in `~/.config/agent-runtime/hosts.json` does not allow; the installer reports that policy and never writes it. The runtime writes the same entry itself before it starts a Pi worker, so the path always names the running runtime.
 
 `./install.sh --pi-only` links the skills and sets Pi up without touching Claude Code or Codex.
+
+### Model profiles
+
+```sh
+pi-profile list
+pi-profile use gpt
+pi-profile rollback
+```
+
+Run `bin/bin/pi-profile` from the checkout if `~/bin` is outside your `PATH`. The built-in [GPT profile](agents/.pi/profiles/gpt.json) uses GPT-6.2 Sol at medium for Pi startup and implementation, GPT-6.1 Terra at medium for planning and the medium class, and GPT-6.2 Sol at high for review.
+
+Copy the GPT JSON to `~/.config/pi-profile/profiles/<name>.json` and edit the four `model` and `effort` pairs. A same-named user profile takes precedence. Run `pi-profile use <name>` again to apply edits. Set `XDG_CONFIG_HOME` to change the user profile directory.
+
+The switcher updates Pi's `settings.json` and `AGENTS.md` under `$PI_CODING_AGENT_DIR` (default `~/.pi/agent`), plus `~/.config/orchestrate/routes-pi.json`. It retains unrelated settings and existing small and large routes. If either route is missing, it uses the corresponding Pi model from the shared instructions. Pi project settings and explicit Orchestrator route selections can take precedence. Open a new Pi session and start a new Orchestrator run to pick up the defaults.
+
+The first switch saves the original files in `~/.local/state/pi-profile/state.json` under mode `0600`. Set `XDG_STATE_HOME` to change the state directory. Rollback restores the original file contents, modes and symlinks, including replacing edits made to those files since the first switch. For a symlink, the switcher replaces the link itself and leaves its target intact, then reinstates the link on rollback.
 
 ### Manual checks
 

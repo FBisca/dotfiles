@@ -73,9 +73,14 @@
       "~/.agents": "allow",
       "~/.agents/*": "allow",
       "~/.agent-orchestrator/*": "allow",
+      "~/.config/orchestrate/*": "allow",
+      "~/.pub-cache": "allow",
+      "~/.pub-cache/*": "allow",
       "~/.local/*": "allow",
       "*/.pi/agent/*": "allow",
+      "/tmp": "allow",
       "/tmp/*": "allow",
+      "/private/tmp": "allow",
       "/private/tmp/*": "allow",
       "/var/folders/*": "allow"
     }

@@ -345,8 +345,8 @@ setup_pi_settings() { # agent_dir
 
 # Pi reads user instructions only from <agent dir>/AGENTS.md and the cwd's ancestors;
 # it never reads ~/.agents/AGENTS.md and does not expand Claude-style @imports. So the
-# live file is generated: the shared global rules plus the Pi-only section, with the
-# dangling @RTK.md import line dropped. A file that differs is backed up, never lost.
+# live file is generated from the shared rules, Pi-only section and active Pi
+# profile. Drop the dangling @RTK.md import. Back up a differing file.
 setup_pi_instructions() { # agent_dir
   local live="$1/AGENTS.md"
   local shared="$ROOT/agents/.agents/AGENTS.md"
@@ -355,11 +355,11 @@ setup_pi_instructions() { # agent_dir
     warn "tracked instructions missing ($shared or $PI_AGENTS_MD); Pi instructions left untouched"
     return 0
   fi
-  {
-    grep -v '^@RTK\.md$' "$shared"
-    printf '\n'
-    cat "$PI_AGENTS_MD"
-  } > "$new" || { rm -f "$new"; warn "could not generate $live; it was left untouched"; return 0; }
+  if ! PI_CODING_AGENT_DIR="$1" python3 "$ROOT/scripts/pi-profile.py" render-instructions > "$new"; then
+    rm -f "$new"
+    warn "could not generate $live; it was left untouched"
+    return 0
+  fi
   if [[ -f "$live" ]] && ! cmp -s "$live" "$new"; then
     cp -L "$live" "$live.bak-$(date +%Y%m%d%H%M%S)"
     warn "$live changed; the previous copy was saved as $live.bak-*"

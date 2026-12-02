@@ -112,8 +112,10 @@ class PiExtensionConfigsTest(HomeCase):
         config = json.loads(PERMISSION_BASE.read_text())
         ext = config["permission"]["external_directory"]
         self.assertEqual(ext["*"], "ask")
-        for hub in ("~/developer/*", "~/claude/*", "~/ulixee-cloud/*", "~/ocr-test/*", "~/.agents/*"):
-            self.assertEqual(ext[hub], "allow", hub)
+        for hub in ("~/developer/*", "~/claude/*", "~/ulixee-cloud/*", "~/ocr-test/*", "~/.agents/*",
+                    "~/.config/orchestrate/*", "~/.pub-cache", "~/.pub-cache/*",
+                    "/tmp", "/tmp/*", "/private/tmp", "/private/tmp/*"):
+            self.assertEqual(ext.get(hub), "allow", hub)
         self.assertNotIn("~/Library/*", ext, "personal dirs stay behind the prompt")
         self.assertEqual(config["promptTimeoutMs"], 60000, "unanswered prompts deny, not hang")
         self.assertIn("~/.pi/agent/*.json", config["piInfrastructureReadPaths"])

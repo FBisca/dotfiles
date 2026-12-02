@@ -1,0 +1,6 @@
+{
+  "default": {"model": "openai/gpt-6.2-sol", "effort": "medium"},
+  "planning": {"model": "openai/gpt-6.1-terra", "effort": "medium"},
+  "implementer": {"model": "openai/gpt-6.2-sol", "effort": "medium"},
+  "reviewer": {"model": "openai/gpt-6.2-sol", "effort": "high"}
+}

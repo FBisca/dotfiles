@@ -110,6 +110,12 @@ Skills and the workflow they implement come from [`agent-skills`](https://github
 
 `./install.sh --pi-only` links the skills and sets Pi up without touching Claude Code or Codex.
 
+### Local extensions
+
+Keep standalone Pi extensions in [`agents/.pi/extensions/`](agents/.pi/extensions/). The installer copies the `.ts` files to `~/.pi/agent/extensions/` (or `$PI_CODING_AGENT_DIR/extensions/`). Run `/reload` in Pi after installing or updating them.
+
+In **Herdr Desktop** with `herdr-app` on `PATH`, `/fork-tab` copies the active conversation branch into a new tab in the same space. To fork from an earlier response, select it with Pi’s `/tree` first. The original session stays open, and both tabs share the same Git checkout.
+
 ### Model profiles
 
 ```sh

@@ -116,6 +116,8 @@ Keep standalone Pi extensions in [`agents/.pi/extensions/`](agents/.pi/extension
 
 In **Herdr Desktop** with `herdr-app` on `PATH`, `/fork-tab` copies the active conversation branch into a new tab in the same space. To fork from an earlier response, select it with Pi’s `/tree` first. The original session stays open, and both tabs share the same Git checkout.
 
+The permission system asks before any `xargs` command, whatever the `bash` rules say. `xargs-dart-flutter` answers that prompt for `… | xargs flutter test` and `… | xargs dart format`, and for `flutter analyze` and `dart analyze|test|fix`, when the inner command is allowed on its own. It is the `authorizerChain` link in `permission-system.base.json`. Other `xargs` commands still prompt.
+
 ### Model profiles
 
 ```sh

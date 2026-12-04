@@ -89,6 +89,9 @@
     "bell"
   ],
   "promptTimeoutMs": 60000,
+  "authorizerChain": [
+    "xargs-dart-flutter"
+  ],
   "piInfrastructureReadPaths": [
     "~/.pi/agent/*.json",
     "~/.pi/agent/extensions/*"

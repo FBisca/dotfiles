@@ -1,6 +1,8 @@
 """Pi extension configs: rtk-optimizer, ollama-cloud and permission-system bases merged under the user's live files."""
 
 import json
+import shutil
+import subprocess
 import unittest
 
 from support import ROOT, HomeCase
@@ -119,6 +121,53 @@ class PiExtensionConfigsTest(HomeCase):
         self.assertNotIn("~/Library/*", ext, "personal dirs stay behind the prompt")
         self.assertEqual(config["promptTimeoutMs"], 60000, "unanswered prompts deny, not hang")
         self.assertIn("~/.pi/agent/*.json", config["piInfrastructureReadPaths"])
+
+    def test_the_xargs_dart_flutter_link_is_in_the_chain(self):
+        """The wrapper floor ignores bash rules, so only a named authorizer link can answer it."""
+        config = json.loads(PERMISSION_BASE.read_text())
+        self.assertIn("xargs-dart-flutter", config["authorizerChain"])
+
+
+XARGS_LINK = ROOT / "agents/.pi/extensions/xargs-dart-flutter.ts"
+XARGS_PROBE = """
+import { authorize } from %s;
+const allow = { checkPermission: (_s, v) => ({ state: v.startsWith("dart fix") ? "ask" : "allow" }) };
+const floor = "<indirection-bash-wrapper>";
+const ask = (command, extra = {}) => ({ accessIntent: { surface: "bash", askingUnits: [{ command, floor, matchedPattern: floor, ...extra }] } });
+const verdict = (c, e) => authorize(ask(c, e), allow).kind;
+console.log(JSON.stringify({
+  test: verdict("xargs -r flutter test"),
+  timeouts: verdict("timeout 360 xargs -r timeout 240 flutter test --reporter expanded"),
+  null0: verdict("xargs -0 dart format"),
+  publish: verdict("xargs flutter pub publish"),
+  run: verdict("xargs dart run tool/x.dart"),
+  replace: verdict("xargs -I {} flutter test {}"),
+  quoted: verdict("xargs flutter test --plain-name 'a b'"),
+  innerAsk: verdict("xargs dart fix --apply"),
+  userAsk: verdict("xargs -r flutter test", { matchedPattern: "xargs *" }),
+  rm: verdict("xargs rm"),
+  mixed: authorize({ accessIntent: { surface: "bash", askingUnits: [
+    { command: "xargs -r flutter test", floor, matchedPattern: floor },
+    { command: "xargs rm", floor, matchedPattern: floor }] } }, allow),
+}));
+"""
+
+
+@unittest.skipUnless(shutil.which("node"), "node strips the extension's types")
+class XargsDartFlutterLinkTest(unittest.TestCase):
+    """The link allows only floored xargs units running a file-taking dart/flutter subcommand."""
+
+    def test_verdicts(self):
+        script = XARGS_PROBE % json.dumps(XARGS_LINK.as_uri())
+        out = subprocess.run(["node", "--input-type=module", "-e", script],
+                             capture_output=True, text=True, check=True).stdout
+        v = json.loads(out)
+        for case in ("test", "timeouts", "null0"):
+            self.assertEqual(v[case], "allow_units", case)
+        for case in ("publish", "run", "replace", "quoted", "innerAsk", "userAsk", "rm"):
+            self.assertEqual(v[case], "defer", case)
+        self.assertEqual(v["mixed"], {"kind": "allow_units", "units": ["xargs -r flutter test"]},
+                         "a sibling unit keeps its prompt")
 
 
 if __name__ == "__main__":

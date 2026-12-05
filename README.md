@@ -118,6 +118,8 @@ In **Herdr Desktop** with `herdr-app` on `PATH`, `/fork-tab` copies the active c
 
 The permission system asks before any `xargs` command, whatever the `bash` rules say. `xargs-dart-flutter` answers that prompt for `… | xargs flutter test` and `… | xargs dart format`, and for `flutter analyze` and `dart analyze|test|fix`, when the inner command is allowed on its own. It is the `authorizerChain` link in `permission-system.base.json`. Other `xargs` commands still prompt.
 
+`app_nextjs_vitest` is available to Pi and Codemode in the trusted `~/developer/kalios/app-nextjs` checkout and its registered Git worktrees. It runs API unit tests with two or three workers. In `~/developer/kalios/app-flutter` and its registered Git worktrees, `app_flutter_test` runs selected `test/*_test.dart` files and `app_dart_format` formats Dart files under `lib/`, `test/`, or `tool/`. These tools take explicit local file paths and use the normal Bash permission gate; they do not grant new `xargs` exceptions.
+
 ### Model profiles
 
 ```sh

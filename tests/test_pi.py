@@ -205,6 +205,31 @@ class PiBootstrapTest(HomeCase):
         self.assertIn("agent-runtime MCP server", output)
         self.assertFalse((self.agent_dir() / "mcp.json").exists())
 
+    def test_pi_only_links_the_agent_runtime_extension(self):
+        """S5 Pi loads the runtime's extension from the checkout, so a rerun picks up its changes."""
+        self.install("--pi-only")
+        link = self.agent_dir() / "extensions" / "agent-runtime"
+        self.assertTrue(link.is_symlink(), "linked, not copied")
+        self.assertEqual(link.resolve(), (self.runtime / "extensions" / "agent-runtime").resolve())
+        self.install("--pi-only")
+        self.assertTrue(link.is_symlink(), "a rerun keeps the link")
+
+    def test_a_user_own_agent_runtime_extension_is_left_alone(self):
+        """S5 a real directory at the link's place is the user's: reported, never replaced."""
+        own = self.agent_dir() / "extensions" / "agent-runtime"
+        own.mkdir(parents=True)
+        (own / "index.js").write_text("// mine\n")
+        done = self.install("--pi-only")
+        self.assertFalse(own.is_symlink())
+        self.assertEqual((own / "index.js").read_text(), "// mine\n")
+        self.assertIn(str(own), done.stdout + done.stderr)
+
+    def test_without_a_runtime_no_extension_is_linked(self):
+        """S5 a missing runtime is reported, never a dangling link."""
+        done = self.install("--pi-only", AGENT_RUNTIME_DIR=str(self.tmp / "no-runtime"))
+        self.assertFalse((self.agent_dir() / "extensions" / "agent-runtime").is_symlink())
+        self.assertIn("agent-runtime Pi extension", done.stdout + done.stderr)
+
     def test_the_pi_host_policy_is_reported_and_never_invented(self):
         """S5 the policy that authorises a Pi lead is reported, never written by the installer."""
         done = self.install()

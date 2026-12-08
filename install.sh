@@ -457,6 +457,27 @@ setup_pi_local_extensions() { # agent_dir
   done
 }
 
+# The agent-runtime extension is what delivers the runtime's wakes to an idle Pi lead and
+# keeps a lead's turn open while its team works. It is linked, not copied, so the checkout's
+# changes reach Pi at its next start. Anything else at the link's place is the user's.
+setup_pi_runtime_extension() { # agent_dir
+  local source="$AGENT_RUNTIME_DIR/extensions/agent-runtime"
+  local live="$1/extensions/agent-runtime"
+  if [[ ! -f "$source/index.js" ]]; then
+    warn "Pi has no agent-runtime Pi extension: none at $source; Pi leads get no wakes"
+    return 0
+  fi
+  if [[ -e "$live" && ! -L "$live" ]]; then
+    warn "$live is not a link to the runtime; left alone, so Pi may load an old agent-runtime Pi extension"
+    return 0
+  fi
+  if ! { mkdir -p "$1/extensions" && ln -sfn "$source" "$live"; }; then
+    warn "could not link $live; Pi leads get no wakes"
+    return 0
+  fi
+  ok "agent-runtime Pi extension linked at $live"
+}
+
 # The RTK optimizer, Ollama Cloud and permission-system extensions each read one JSON file
 # of their own: <pi agent dir>/extensions/pi-rtk-optimizer/config.json,
 # <pi agent dir>/ollama-cloud.json and <pi agent dir>/extensions/pi-permission-system/config.json.
@@ -661,6 +682,7 @@ setup_pi() {
   setup_pi_web_search "$agent_dir"
   setup_pi_starline "$agent_dir"
   setup_pi_local_extensions "$agent_dir"
+  setup_pi_runtime_extension "$agent_dir"
   setup_pi_extension_json "$PI_RTK_CONFIG" "$agent_dir/extensions/pi-rtk-optimizer/config.json"
   setup_pi_extension_json "$PI_OLLAMA_CLOUD_CONFIG" "$agent_dir/ollama-cloud.json"
   setup_pi_extension_json "$PI_PERMISSION_CONFIG" "$agent_dir/extensions/pi-permission-system/config.json"

@@ -49,6 +49,10 @@ def make_runtime_stub(path):
     server = path / "server" / "mcp_server.py"
     server.parent.mkdir(parents=True, exist_ok=True)
     server.write_text('"""The stub MCP server."""\n')
+    # The Pi extension a Pi lead loads: it delivers the runtime's wakes and keeps a lead's turn open.
+    extension = path / "extensions" / "agent-runtime" / "index.js"
+    extension.parent.mkdir(parents=True, exist_ok=True)
+    extension.write_text("// the stub extension\n")
     return path
 
 

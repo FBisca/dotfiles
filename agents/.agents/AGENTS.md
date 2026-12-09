@@ -1,4 +1,4 @@
-- When reporting information to me, be extremely concise and sacrifice grammar for the sake of concision.
+- Keep the final answer concise while preserving key reasoning and caveats. Investigate and verify as thoroughly as the task requires.
 - Use agent-runtime `spawn` to delegate to worker agents from any harness. Set `cli` to the worker’s CLI (`pi`, `codex`, or `claude`).
 - Never add a `Co-Authored-By` trailer naming Claude, Codex or any AI, nor a "Generated with" line, to a commit or PR body, even when the repo's history has them. My commits are mine alone.
 

@@ -127,6 +127,11 @@ class PiExtensionConfigsTest(HomeCase):
         config = json.loads(PERMISSION_BASE.read_text())
         self.assertIn("xargs-dart-flutter", config["authorizerChain"])
 
+    def test_the_timeout_shell_link_is_in_the_chain(self):
+        """`timeout N bash -c '…'` hits the same wrapper floor, so its link must be named too."""
+        config = json.loads(PERMISSION_BASE.read_text())
+        self.assertIn("timeout-shell", config["authorizerChain"])
+
 
 XARGS_LINK = ROOT / "agents/.pi/extensions/xargs-dart-flutter.ts"
 XARGS_PROBE = """
@@ -168,6 +173,72 @@ class XargsDartFlutterLinkTest(unittest.TestCase):
             self.assertEqual(v[case], "defer", case)
         self.assertEqual(v["mixed"], {"kind": "allow_units", "units": ["xargs -r flutter test"]},
                          "a sibling unit keeps its prompt")
+
+
+TIMEOUT_LINK = ROOT / "agents/.pi/extensions/timeout-shell.ts"
+# A stand-in for the engine's query: splits a sequence the way the gate does and applies a
+# slice of the base rules, so each verdict below depends on the inner commands alone.
+TIMEOUT_PROBE = """
+import { authorize } from %s;
+const ASK = [/^git push --force/, /^git push -f /, /^rm -r/, /^rm -fr/, /^sudo /, /^xargs /, /^(ba)?sh -c/];
+const query = { checkPermission(surface, v) {
+  if (surface === "bash") {
+    const parts = v.split(/&&|\\|\\||;|\\|/).map((p) => p.trim());
+    return { state: parts.some((p) => ASK.some((r) => r.test(p))) ? "ask" : "allow" };
+  }
+  if (surface === "path") return { state: /\\.env$/.test(v) ? "deny" : "allow" };
+  if (surface === "external_directory") return { state: /^(\\/|\\.\\.)/.test(v) ? "ask" : "allow" };
+  return { state: "allow" };
+} };
+const floor = "<indirection-bash-wrapper>";
+const unit = (command, extra = {}) => ({ command, floor, matchedPattern: floor, ...extra });
+const verdict = (c, e) => authorize({ accessIntent: { surface: "bash", askingUnits: [unit(c, e)] } }, query).kind;
+console.log(JSON.stringify({
+  vitest: verdict(`timeout 180 bash -c 'cd apps/api && ./node_modules/.bin/vitest run --project unit test/x.test.ts -t "name"'`),
+  pipe: verdict("timeout 300 bash -c 'pnpm test | tail -40'"),
+  options: verdict("timeout --foreground -k 5 180 sh -ec 'pnpm lint || true; pnpm typecheck'"),
+  forcePush: verdict("timeout 60 bash -c 'cd apps/api && git push --force origin main'"),
+  forcePushDouble: verdict('timeout 5 bash -c "git push --force"'),
+  rm: verdict("timeout 5 bash -c 'pnpm build; rm -rf dist'"),
+  xargs: verdict("timeout 5 bash -c 'ls | xargs rm'"),
+  nested: verdict(`timeout 5 bash -c 'bash -c "git push --force"'`),
+  env: verdict("timeout 5 bash -c 'cat apps/api/.env'"),
+  envOption: verdict("timeout 5 bash -c 'node --env-file=.env x.js'"),
+  outside: verdict("timeout 5 bash -c 'cat /etc/hosts'"),
+  parent: verdict("timeout 5 bash -c 'cd .. && pnpm test'"),
+  substitution: verdict("timeout 5 bash -c 'echo $(git push --force)'"),
+  backtick: verdict("timeout 5 bash -c 'echo `id`'"),
+  redirect: verdict("timeout 5 bash -c 'pnpm test > out.log'"),
+  background: verdict("timeout 5 bash -c 'pnpm dev & pnpm test'"),
+  doubleQuotedVar: verdict('timeout 5 bash -c "pnpm test $ARGS"'),
+  login: verdict("timeout 5 bash -lc 'pnpm test'"),
+  extraArgs: verdict("timeout 5 bash -c 'pnpm test' x"),
+  noTimeout: verdict("bash -c 'pnpm test'"),
+  userAsk: verdict("timeout 5 bash -c 'pnpm test'", { matchedPattern: "timeout *" }),
+  otherFloor: verdict("timeout 5 bash -c 'pnpm test'", { floor: "<opaque-bash-wrapper>", matchedPattern: "<opaque-bash-wrapper>" }),
+  mixed: authorize({ accessIntent: { surface: "bash", askingUnits: [
+    unit("timeout 5 bash -c 'pnpm test'"), unit("timeout 5 bash -c 'git push -f origin x'")] } }, query),
+}));
+"""
+
+
+@unittest.skipUnless(shutil.which("node"), "node strips the extension's types")
+class TimeoutShellLinkTest(unittest.TestCase):
+    """The link allows a floored `timeout N bash -c '<seq>'` only when every inner command would be."""
+
+    def test_verdicts(self):
+        script = TIMEOUT_PROBE % json.dumps(TIMEOUT_LINK.as_uri())
+        out = subprocess.run(["node", "--input-type=module", "-e", script],
+                             capture_output=True, text=True, check=True).stdout
+        v = json.loads(out)
+        for case in ("vitest", "pipe", "options"):
+            self.assertEqual(v[case], "allow_units", case)
+        for case in ("forcePush", "forcePushDouble", "rm", "xargs", "nested", "env", "envOption", "outside",
+                     "parent", "substitution", "backtick", "redirect", "background", "doubleQuotedVar",
+                     "login", "extraArgs", "noTimeout", "userAsk", "otherFloor"):
+            self.assertEqual(v[case], "defer", case)
+        self.assertEqual(v["mixed"], {"kind": "allow_units", "units": ["timeout 5 bash -c 'pnpm test'"]},
+                         "a sibling force-push keeps its prompt")
 
 
 if __name__ == "__main__":

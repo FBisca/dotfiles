@@ -90,7 +90,8 @@
   ],
   "promptTimeoutMs": 60000,
   "authorizerChain": [
-    "xargs-dart-flutter"
+    "xargs-dart-flutter",
+    "timeout-shell"
   ],
   "piInfrastructureReadPaths": [
     "~/.pi/agent/*.json",

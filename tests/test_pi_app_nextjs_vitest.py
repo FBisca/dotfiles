@@ -61,6 +61,12 @@ console.log(JSON.stringify({
 """
 
 
+def node_binary():
+    """The real node executable: a version-manager shim (mise) refuses to run under the probe's fake HOME."""
+    return subprocess.run([shutil.which("node"), "-p", "process.execPath"],
+                          check=True, text=True, capture_output=True).stdout.strip()
+
+
 @unittest.skipUnless(shutil.which("node"), "Node loads the Pi extension's TypeScript")
 class AppNextjsVitestTest(unittest.TestCase):
     def test_scoped_unit_test_tool_uses_the_bash_gate(self):
@@ -90,7 +96,7 @@ class AppNextjsVitestTest(unittest.TestCase):
             git("worktree", "add", "--quiet", "--detach", str(flutter_worktree), cwd=flutter)
             script = PROBE % json.dumps(EXTENSION.as_uri())
             completed = subprocess.run(
-                [shutil.which("node"), "--input-type=module", "-e", script,
+                [node_binary(), "--input-type=module", "-e", script,
                  *map(str, (main, linked, foreign, flutter, flutter_worktree))],
                 env={"HOME": str(home)}, check=True, text=True, capture_output=True,
             )

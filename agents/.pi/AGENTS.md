@@ -1,5 +1,11 @@
 # Pi instructions
 
+## Task Completion
+
+Complete the task in the current turn. Progress updates are not stopping points. Resolve recoverable errors, make reasonable assumptions, and verify results.
+
+Only stop when the task is complete, genuinely blocked, or requires user input or authorization. If meaningful progress is still possible, continue.
+
 ## Codemode
 
 Use codemode when it saves context; a direct tool call is cheaper for a single operation.

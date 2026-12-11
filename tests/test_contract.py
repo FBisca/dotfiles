@@ -17,7 +17,7 @@ from support import ROOT, RUNTIME_SRC
 SETTINGS = json.loads((ROOT / "agents/.claude/settings.base.json").read_text())
 CODEX = tomllib.loads((ROOT / "agents/.codex/config.base.toml").read_text())
 RUNTIME = CODEX["mcp_servers"]["agent-runtime"]
-TOOLS = ["spawn", "message", "resume", "wait", "status", "list", "collect", "stop", "report", "task"]
+TOOLS = ["spawn", "message", "resume", "receive_events", "status", "list", "collect", "stop", "report", "task"]
 MUTATING = ["spawn", "message", "resume", "stop", "report", "task"]
 ENV_VARS = ["HC_TERMINAL_ID", "HC_SCOPE", "HC_TERMINAL_SOCKET", "HERDR_PANE_ID",
             "HERDR_ENV", "HERDR_SOCKET_PATH", "HERDR_SESSION"]
@@ -137,8 +137,9 @@ class ImplementerAgentTest(unittest.TestCase):
     def test_both_implementers_report_through_tool_results(self):
         for path in ("agents/.claude/agents/implementer.md", "agents/.codex/agents/implementer.toml"):
             text = (ROOT / path).read_text()
-            self.assertIn("report(kind, assignment_id)", text, path)
-            self.assertIn("tool results", text, path)
+            self.assertIn("mcp__plugin_agent-runtime_agent-runtime__report", text, path)
+            self.assertIn("assignment ID and kind", text, path)
+            self.assertIn("receipt", text, path)
             self.assertIn("wait(target=inbox, timeout=0)", text, path)
             self.assertNotIn("native messaging", text, path)
 

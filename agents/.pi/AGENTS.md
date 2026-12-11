@@ -1,5 +1,9 @@
 # Pi instructions
 
+## Finishing a task
+
+Pi hands control back the moment you stop calling tools, and in a delegated task nobody is there to say "continue". When a task has a clear end (tests green, checks run, the change handed over the way it asks), it usually pays to carry it there in one go and use progress reports for interim updates. Stopping early is right when something outside your control is in the way; say what it is.
+
 ## Codemode
 
 Use codemode when it saves context; a direct tool call is cheaper for a single operation.

@@ -137,8 +137,9 @@ class ImplementerAgentTest(unittest.TestCase):
     def test_both_implementers_report_through_tool_results(self):
         for path in ("agents/.claude/agents/implementer.md", "agents/.codex/agents/implementer.toml"):
             text = (ROOT / path).read_text()
-            self.assertIn("report(kind, assignment_id)", text, path)
-            self.assertIn("tool results", text, path)
+            self.assertIn("mcp__plugin_agent-runtime_agent-runtime__report", text, path)
+            self.assertIn("assignment ID and kind", text, path)
+            self.assertIn("receipt", text, path)
             self.assertIn("wait(target=inbox, timeout=0)", text, path)
             self.assertNotIn("native messaging", text, path)
 

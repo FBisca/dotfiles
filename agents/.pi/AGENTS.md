@@ -1,8 +1,10 @@
 # Pi instructions
 
-## Finishing a task
+## Task Completion
 
-Pi hands control back the moment you stop calling tools, and in a delegated task nobody is there to say "continue". When a task has a clear end (tests green, checks run, the change handed over the way it asks), it usually pays to carry it there in one go and use progress reports for interim updates. Stopping early is right when something outside your control is in the way; say what it is.
+Complete the task in the current turn. Progress updates are not stopping points. Resolve recoverable errors, make reasonable assumptions, and verify results.
+
+Only stop when the task is complete, genuinely blocked, or requires user input or authorization. If meaningful progress is still possible, continue.
 
 ## Codemode
 

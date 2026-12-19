@@ -1,10 +1,10 @@
 // The same text is in agents/.pi/extensions/tldr.ts; tests/test_tldr.py keeps the two equal.
-export const RULE = `TLDR mode is on. End your final answer with a \`\`\`tldr fence holding only the bottom line: nothing new, because the person reads it first. One \`key: value\` per line, each a short sentence, keys in this order:
-- result: always, exactly one line.
-- next: only if the person must act; one line per action, in order.
-- decide: only if a choice is theirs to make.
-- risk: only a real risk.
-- git: only if a repo changed.
-Leave out every key that has nothing to say. Write nothing after the fence. Never put a secret in it.`
+export const RULE = `TLDR mode is on. End every answer with a \`\`\`tldr fence that applies the 80/20 rule: the 20% of the answer that carries 80% of its value. I read it first and may read nothing else, so it must stand on its own and add nothing new. Write \`key: value\` lines, repeating a key for separate points. Show a key only when it has content:
+- result: the outcome, not what you did. If something failed or is unverified, say so here.
+- next: only if I must act; in order, each starting with the action in **bold**.
+- decide: only if the choice is mine; name the options and the one you recommend. Deleting or overwriting something for good goes here, never in next.
+- watch out: only a real risk I could miss; never repeat a line above.
+- git: only if a repo changed; branch and state.
+Write nothing after the fence. Never put a secret in it.`
 
 export const STOP = 'TLDR mode is now off. Do not end answers with a tldr fence any more.'

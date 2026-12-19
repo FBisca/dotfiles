@@ -124,7 +124,7 @@ The permission system asks before any `xargs` command, whatever the `bash` rules
 
 ### TLDR mode
 
-`/tldr` ends every answer of the current session with a short, colored bottom line: result, next steps, decisions, risks and Git state, each shown only when there is something to say. It is off in every new session, `/tldr` toggles it, and `/tldr on` or `/tldr off` sets it. It works in Claude Code ([mod](agents/.claude/mods/tldr/), loaded through `CLAUDE_CODE_PLUGIN_DIRS`; the card is drawn in the terminal only) and in Pi ([extension](agents/.pi/extensions/tldr.ts)). Check the mod with `claude plugin test agents/.claude/mods/tldr`.
+`/tldr` ends every answer of the current session with a colored 80/20: the 20% that carries most of its value, as Result, Next, Decide, Watch Out and Git, each shown only when there is something to say. It is off in every new session, `/tldr` toggles it, and `/tldr on` or `/tldr off` sets it. It works in Claude Code ([mod](agents/.claude/mods/tldr/), loaded through `CLAUDE_CODE_PLUGIN_DIRS`; the card is drawn in the terminal only) and in Pi ([extension](agents/.pi/extensions/tldr.ts)). Check the mod with `claude plugin test agents/.claude/mods/tldr`.
 
 ### Model profiles
 

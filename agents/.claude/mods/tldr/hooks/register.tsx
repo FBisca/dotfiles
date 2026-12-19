@@ -13,11 +13,12 @@ const LOOK = {
   result: { label: '✓ Result', color: 'success' },
   next: { label: '→ Next', color: 'suggestion' },
   decide: { label: '? Decide', color: 'warning' },
-  risk: { label: '! Risk', color: 'error' },
+  'watch out': { label: '! Watch Out', color: 'error' },
   git: { label: '⎇ Git', color: 'inactive' },
 } as const satisfies Record<Key, { label: string; color: string }>
 
-const INLINE = /(`[^`]+`|\*\*[^*]+\*\*)/
+const CODE = /(`[^`]+`)/
+const BOLD = /(\*\*[^*]+\*\*)/
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -66,12 +67,12 @@ export const register: Register = on => {
     const rows = readRows(e.props.source)
     if (rows.length === 0) return next(e)
 
+    const code = (text: string) =>
+      text.split(CODE).filter(part => part !== '').map(part =>
+        part.length > 2 && part.startsWith('`') && part.endsWith('`') ? <Text color="claude">{part.slice(1, -1)}</Text> : part)
     const inline = (text: string) =>
-      text.split(INLINE).filter(part => part !== '').map(part => {
-        if (part.length > 2 && part.startsWith('`') && part.endsWith('`')) return <Text color="claude">{part.slice(1, -1)}</Text>
-        if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) return <Text weight="semibold">{part.slice(2, -2)}</Text>
-        return part
-      })
+      text.split(BOLD).filter(part => part !== '').flatMap(part =>
+        part.length > 4 && part.startsWith('**') && part.endsWith('**') ? [<Text weight="semibold">{code(part.slice(2, -2))}</Text>] : code(part))
     const isWaiting = rows.some(row => row.key === 'next' || row.key === 'decide')
     const groups = KEYS.map(key => ({ key, texts: rows.filter(row => row.key === key).map(row => row.text) })).filter(group => group.texts.length > 0)
 

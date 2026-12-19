@@ -40,8 +40,9 @@ await command.handler("off", ctx);
 console.log(JSON.stringify({
   name: command.name, types: transformer.options.messageTypes,
   byDefault, on, resumed, afterTypo, off: ask(), statuses,
-  full: drawTldr("Body\\n\\n```tldr\\nresult: Both work\\nnext: one\\nnext: run `x` now\\ngit: main\\n```\\n"),
+  full: drawTldr("Body\\n\\n```tldr\\nresult: Both work\\nnext: one\\nnext: run `x` now\\nwatch out: **slow** disk\\ngit: main\\n```\\n"),
   streaming: drawTldr("Body\\n\\n```tldr\\nresult: Both"),
+  oldName: drawTldr("```tldr\\nrisk: app.ts\\n```"),
   prose: drawTldr("```tldr\\njust prose\\n```"),
   other: drawTldr("```sh\\nresult: x\\n```"),
 }));
@@ -52,6 +53,7 @@ class TldrRuleTest(unittest.TestCase):
     def test_claude_and_pi_give_the_model_the_same_rule(self):
         rules = [re.search(r"const RULE = `(.*?[^\\])`\n?;?", path.read_text(), re.S).group(1)
                  for path in (MOD / "hooks/rule.ts", EXTENSION)]
+        self.assertIn("applies the 80/20 rule", rules[0])
         self.assertIn("Never put a secret in it.", rules[0])
         self.assertEqual(rules[0], rules[1])
 
@@ -86,10 +88,12 @@ class PiTldrTest(unittest.TestCase):
         self.assertEqual(self.out["full"].rstrip("\n").split("\n>\n"), [
             f"Body\n\n> {plain}**TLDR**",
             f"> {plain}\x1b[32m✓ Result\x1b[39m  \n> {plain}Both work",
-            f"> {plain}\x1b[34m→ Next\x1b[39m  \n> {plain}1. one  \n> {plain}2. run `x`{plain} now",
+            f"> {plain}\x1b[34m→ Next\x1b[39m  \n> {plain}1. One  \n> {plain}2. Run `x`{plain} now",
+            f"> {plain}\x1b[31m! Watch Out\x1b[39m  \n> {plain}**Slow** disk",
             f"> {plain}\x1b[2m⎇ Git\x1b[22m  \n> {plain}main",
         ])
         self.assertTrue(self.out["streaming"].endswith(f"{plain}Both"), "drawn while it streams")
+        self.assertIn(f"! Watch Out\x1b[39m  \n> {plain}app.ts", self.out["oldName"])
         self.assertEqual(self.out["prose"], "```tldr\njust prose\n```")
         self.assertEqual(self.out["other"], "```sh\nresult: x\n```")
 

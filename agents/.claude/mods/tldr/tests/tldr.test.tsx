@@ -11,13 +11,17 @@ const fence = (source: string, isClosed = true) => ({
   props: { language: 'tldr', source, isClosed },
 }) as const
 
-const FULL = 'result: Both work\nnext: Run `/reload`\nnext: Open a chat\ndecide: Merge it?\nrisk: None tested live\ngit: feat/tldr-mode'
+const FULL = 'result: Both work\nnext: Run `/reload`\nnext: **Open `pi`** twice\ndecide: Merge it?\nwatch out: none tested live\ngit: feat/tldr-mode'
 
 test('rows: keys in any case, continued lines, unknown text ignored', () => {
   expect(readRows('Result: one\n  more\n- next: two\ngit:')).toEqual([
-    { key: 'result', text: 'one more' },
-    { key: 'next', text: 'two' },
+    { key: 'result', text: 'One more' },
+    { key: 'next', text: 'Two' },
   ])
+  expect(readRows('risk: old name\nnext: **run** it\nnext: `npm` first\ndecide: app.ts or not\ngit: main, pushed').map(row => row.text)).toEqual([
+    'Old name', '**Run** it', '`npm` first', 'app.ts or not', 'main, pushed',
+  ])
+  expect(readRows('Risk: x')[0]?.key).toBe('watch out')
   expect(readRows('just prose')).toEqual([])
 })
 
@@ -44,7 +48,7 @@ test('off by default, on adds the rule, off says so once', async ($, on) => {
 
 test('the card shows every row, numbers the steps and turns amber when it waits on you', async $ => {
   const ui = await $.ui.mount(fence(FULL))
-  for (const text of [/✓ Result/, /→ Next/, /\? Decide/, /! Risk/, /⎇ Git/, /^1\. Run \/reload$/, /^2\. Open a chat$/]) {
+  for (const text of [/✓ Result/, /→ Next/, /\? Decide/, /! Watch Out/, /^None tested live$/, /⎇ Git/, /^1\. Run \/reload$/, /^2\. Open pi twice$/]) {
     expect(await ui.find({ type: 'Text', text })).toBeDefined()
   }
   expect((await ui.find({ type: 'Box' }))?.props.borderColor).toBe('warning')

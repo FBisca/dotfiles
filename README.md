@@ -122,6 +122,10 @@ The permission system asks before any `xargs` command, whatever the `bash` rules
 
 `app_nextjs_vitest` is available to Pi and Codemode in the trusted `~/developer/kalios/app-nextjs` checkout and its registered Git worktrees. It runs API unit tests with two or three workers. In `~/developer/kalios/app-flutter` and its registered Git worktrees, `app_flutter_test` runs selected `test/*_test.dart` files and `app_dart_format` formats Dart files under `lib/`, `test/`, or `tool/`. These tools take explicit local file paths and use the normal Bash permission gate; they do not grant new `xargs` exceptions.
 
+### TLDR mode
+
+`/tldr` ends every answer of the current session with a short, colored bottom line: result, next steps, decisions, risks and Git state, each shown only when there is something to say. It is off in every new session, `/tldr` toggles it, and `/tldr on` or `/tldr off` sets it. It works in Claude Code ([mod](agents/.claude/mods/tldr/), loaded through `CLAUDE_CODE_PLUGIN_DIRS`; the card is drawn in the terminal only) and in Pi ([extension](agents/.pi/extensions/tldr.ts)). Check the mod with `claude plugin test agents/.claude/mods/tldr`.
+
 ### Model profiles
 
 ```sh

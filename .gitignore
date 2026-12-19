@@ -27,5 +27,9 @@ agents/.claude/settings.json.bak-*
 agents/.codex/config.toml.bak-*
 __pycache__/
 
+# [claude] types and tsconfig the engine writes beside a loaded mod
+agents/.claude/mods/*/.claude-plugin/types/
+agents/.claude/mods/*/tsconfig.json
+
 # [private] machine/work-only content, never public
 zsh/.zsh/private/

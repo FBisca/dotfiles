@@ -1,0 +1,6 @@
+{
+  "name": "tldr",
+  "version": "0.1.0",
+  "description": "/tldr ends every answer of this session with a colored bottom-line card.",
+  "types": "./types/index.d.ts"
+}

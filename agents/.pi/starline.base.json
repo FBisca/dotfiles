@@ -45,7 +45,8 @@
 	},
 	"extensionStatuses": {
 		"colors": {
-			"tokens": "bold bg:$blue fg:$bg"
+			"tokens": "bold bg:$blue fg:$bg",
+			"tldr": "bold fg:$yellow"
 		}
 	},
 	"pill": {

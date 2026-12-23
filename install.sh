@@ -714,7 +714,7 @@ setup_zsh_plugins() {
 }
 
 # --- stow -----------------------------------------------------------------------
-MODULES=(git zsh nvim mise gh ghostty herdr fzf slack agents bin)
+MODULES=(git zsh nvim mise gh ghostty herdr fzf yazi slack agents bin)
 
 stow_modules() {
   command -v stow >/dev/null 2>&1 || die "GNU Stow is not installed (brew install stow), or pass --no-stow"
@@ -759,7 +759,7 @@ Next steps:
   1. Restart your terminal, or: source ~/.zshrc
   2. Restart Claude Code and Codex so they pick up the generated config.
   3. Apps and CLI tools: brew bundle (reads ./Brewfile)
-     Optional tools: mise, gh (gh auth login), Nerd Fonts, jq, ripgrep, fzf.
+     Optional tools: mise, gh (gh auth login), Nerd Fonts, jq, ripgrep, fd, fzf, zoxide, yazi.
   4. Upstream skills: ./install.sh --upstream
   5. Pi: start it with 'pi', then /login to authorise a provider (the installer never writes credentials).
   6. Pi: 'pi mcp list' shows the agent-runtime server; a Pi lead needs the pi host in ~/.config/agent-runtime/hosts.json.

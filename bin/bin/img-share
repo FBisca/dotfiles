@@ -1,0 +1,72 @@
+#!/bin/bash
+# img-share <image|video>...: print a tailnet-only URL that opens the files on
+# another device (the phone, say). One file: its own URL. Several: one gallery
+# page of them. Videos can be skipped through.
+# Harness-agnostic: any agent runs it and hands the URL over.
+#
+# Each file is copied, under a hash of its content, into $IMG_SHARE_DIR, which
+# scripts/img-share-server.py serves on this machine's Tailscale IPv4 only: nothing is
+# reachable off the tailnet, and the folder has no listing. Files older than
+# 7 days are dropped on each run.
+set -euo pipefail
+
+die() { echo "img-share: $*" >&2; exit 1; }
+
+[[ $# -ge 1 ]] || die "usage: img-share <image|video>..."
+for src in "$@"; do [[ -f $src ]] || die "no such file: $src"; done
+
+dir=${IMG_SHARE_DIR:-$HOME/.cache/img-share}
+port=${IMG_SHARE_PORT:-8788}
+ip=$(tailscale ip -4 2>/dev/null | head -1) || true
+[[ -n $ip ]] || die "Tailscale is not up"
+base="http://$ip:$port"
+
+server=$(dirname "$(readlink -f "$0")")/../../scripts/img-share-server.py
+
+mkdir -p "$dir"
+[[ -f $dir/index.html ]] || : >"$dir/index.html" # no directory listing
+find "$dir" -type f ! -name index.html -mtime +7 -delete
+
+names=()
+for src in "$@"; do
+  ext=$(printf '%s' "${src##*.}" | tr '[:upper:]' '[:lower:]')
+  name=$(shasum -a 256 "$src" | cut -c1-24).$ext
+  cp -f "$src" "$dir/$name"
+  names+=("$name")
+done
+
+if [[ $# -eq 1 ]]; then
+  url="$base/${names[0]}"
+else
+  esc() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g'; }
+  page=$(printf '%s\n' "${names[@]}" | shasum -a 256 | cut -c1-24).html
+  {
+    printf '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'
+    printf '<title>%s files</title>\n' "$#"
+    printf '<style>body{margin:0;background:#111;color:#aaa;font:13px ui-monospace,monospace}'
+    printf 'figure{margin:0 0 24px}img,video{display:block;width:100%%;height:auto}figcaption{padding:6px 8px;word-break:break-all}</style>\n'
+    i=0
+    for src in "$@"; do
+      name=${names[$i]}
+      case ${name##*.} in
+        mp4 | m4v | mov | webm) media="<video src=\"$name\" controls playsinline preload=\"metadata\"></video>" ;;
+        *) media="<a href=\"$name\"><img src=\"$name\" loading=\"lazy\"></a>" ;;
+      esac
+      printf '<figure>%s<figcaption>%s</figcaption></figure>\n' \
+        "$media" "$(printf '%s' "$(basename "$src")" | esc)"
+      i=$((i + 1))
+    done
+  } >"$dir/$page"
+  url="$base/$page"
+fi
+
+if ! nc -z -G 1 "$ip" "$port" 2>/dev/null; then
+  nohup python3 "$server" "$ip" "$port" "$dir" \
+    >/dev/null 2>&1 </dev/null &
+  for _ in $(seq 20); do
+    nc -z -G 1 "$ip" "$port" 2>/dev/null && break
+    sleep 0.1
+  done
+fi
+
+echo "$url"

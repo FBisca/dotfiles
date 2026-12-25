@@ -62,6 +62,16 @@ cd ~/developer/dotfiles
 
 Options: `--upstream` also reinstalls the upstream skills that `agent-skills` lists in its lock file (`scripts/install-upstream.sh`), such as `impeccable`, the current upstream of the former `frontend-design` skill; `--no-stow` skips Stow; `--pi-only` links the skills and sets Pi up, leaving Claude Code and Codex alone. Directories and clone URLs are overridable with `AGENT_SKILLS_DIR`, `AGENT_RUNTIME_DIR`, `AGENT_SKILLS_REPO` and `AGENT_RUNTIME_REPO` (see `./install.sh --help`).
 
+### Raycast dictation for Pi
+
+`brew bundle` installs Raycast from the `Brewfile`. Dictation needs Raycast v2 on Apple Silicon with macOS Tahoe or later. If upgrading an existing v1 install, export a backup first, then use Raycast’s in-app update and migration rather than replacing the app through Homebrew.
+
+1. In Raycast, run **Dictation** (not **Dictate to AI**). Grant Microphone and Accessibility permissions when prompted so Raycast can paste into the terminal.
+2. Set the Dictation hotkey to `Fn` and set **System Settings → Keyboard → Press 🌐 / Fn key to → Do Nothing**. If you want to keep the system `Fn` action, use Right Shift as the Raycast hotkey instead.
+3. Focus Pi’s prompt, hold the hotkey, speak, and release. Review the pasted transcript before pressing Enter. Find past transcripts in Raycast’s **Dictation History**.
+
+The `Brewfile` manages the app, not the hotkey or permissions. Set those on each Mac. To restore Raycast settings, use **Import Settings & Data** in Raycast v2 and select only the categories you want (start with **Settings, Aliases & Hotkeys**). Keep encrypted `.rayconfig` exports outside Git: full exports can contain clipboard history and AI chats. See Raycast’s [Dictation](https://manual.raycast.com/ai/dictation) and [Import & Export](https://manual.raycast.com/import-export) guides.
+
 ### Private overlay
 
 Public base config lives in `agents/.claude/settings.base.json` and `agents/.codex/config.base.toml`. Anything machine- or work-specific goes in an overlay kept outside this repo: `claude-settings.json` and `codex-config.toml` under `$DOTFILES_PRIVATE` (default `~/.config/dotfiles-private`). Claude's overlay also falls back to `~/.claude/private-overlay/settings.overlay.json`. The overlay is optional; without it the live files equal the base. Pi has its own overlay file there, `pi-settings.json` (see [Pi](#pi)).

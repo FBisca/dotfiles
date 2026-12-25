@@ -27,6 +27,9 @@ agents/.claude/settings.json.bak-*
 agents/.codex/config.toml.bak-*
 __pycache__/
 
+# [raycast] backups can include clipboard history and AI chats
+*.rayconfig
+
 # [claude] types and tsconfig the engine writes beside a loaded mod
 agents/.claude/mods/*/.claude-plugin/types/
 agents/.claude/mods/*/tsconfig.json

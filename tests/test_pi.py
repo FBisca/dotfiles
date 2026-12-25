@@ -269,6 +269,11 @@ class PiBootstrapTest(HomeCase):
         self.assertFalse((self.home / ".claude/settings.json").exists())
         self.assertFalse((self.home / ".codex/config.toml").exists())
 
+    def test_pi_shell_commands_never_wait_on_a_git_editor(self):
+        """Pi's bash tool has no terminal, so git must never open an editor: a rebase --continue hung in vim for hours."""
+        self.install()
+        self.assertEqual(self.settings()["shellCommandPrefix"], "export GIT_EDITOR=true")
+
     # S7: the RTK optimizer is declared for Pi, and its binary is a reported prerequisite.
     def test_the_pi_base_declares_the_rtk_optimizer_package(self):
         """S7 the tracked Pi base declares the RTK package, and the user's own packages survive."""

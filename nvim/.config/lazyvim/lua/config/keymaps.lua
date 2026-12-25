@@ -5,4 +5,7 @@ local map = vim.keymap.set
 map("n", "<C-p>", function() Snacks.picker.files() end, { desc = "Quick Open" })
 map("n", "<F2>", vim.lsp.buf.rename, { desc = "Rename Symbol" })
 map("n", "<F12>", function() Snacks.picker.lsp_definitions() end, { desc = "Go to Definition" })
-map("n", "<S-F12>", function() Snacks.picker.lsp_references() end, { desc = "Find References" })
+-- Many terminals, and tmux, send Shift+F12 as F24.
+for _, key in ipairs({ "<S-F12>", "<F24>" }) do
+  map("n", key, function() Snacks.picker.lsp_references() end, { desc = "Find References" })
+end

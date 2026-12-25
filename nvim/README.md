@@ -2,6 +2,23 @@
 
 A modern, fast Neovim setup written in Lua with essential plugins for development.
 
+## 🪟 LazyVim, set up like VS Code
+
+`lv` opens a second, separate setup from `.config/lazyvim`. Plain `nvim` keeps using the config above.
+
+- **Languages**: Dart, TypeScript, React, Tailwind, JSON and Python. The first start installs the plugins and language servers, except Dart's, which comes with the Dart SDK.
+- **Theme per project**: `app-flutter` and its worktrees use Atom Background Modified, and everything else uses Dark Modern. The rule is in `lua/config/theme.lua`.
+- **Format on save**: only for Dart and for projects with a Biome or Prettier config file. `Space c f` formats any file by hand.
+
+| Key | Action |
+|-----|--------|
+| `Space e` | Explorer |
+| `Ctrl+P` | Open a file by name |
+| `Space /` | Search in all files |
+| `F12`, `Shift+F12` | Go to definition, find references |
+| `F2` | Rename a symbol |
+| `Space` and wait | Menu of every shortcut |
+
 ## 🧠 What This Is
 
 ✅ **Fast**: Written in Lua, significantly faster than Vimscript  

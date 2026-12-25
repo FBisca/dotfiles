@@ -54,7 +54,13 @@
       "rtk git clean -fd*": "ask",
       "rtk git clean -xfd*": "ask",
       "chmod -R 777 *": "ask",
-      "chown -R *": "ask"
+      "chown -R *": "ask",
+      "railway run*": "ask",
+      "rtk railway run*": "ask",
+      "railway ssh*": "ask",
+      "rtk railway ssh*": "ask",
+      "railway connect*": "ask",
+      "rtk railway connect*": "ask"
     },
     "external_directory": {
       "*": "ask",
@@ -77,6 +83,7 @@
       "~/.pub-cache": "allow",
       "~/.pub-cache/*": "allow",
       "~/.local/*": "allow",
+      "~/.pi/agent": "allow",
       "*/.pi/agent/*": "allow",
       "/tmp": "allow",
       "/tmp/*": "allow",
